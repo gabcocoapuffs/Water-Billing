@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Water Billing Statement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest-deep:   #0F3D2E;
+    --forest:        #1B4D3E;
+    --forest-mid:    #2E6E58;
+    --mint:          #7FBFA0;
+    --mint-soft:     #C9E4D4;
+    --cream:         #F6F1E4;
+    --cream-card:    #FDFBF4;
+    --ink:           #14251F;
+    --ink-soft:      #5B6E66;
+    --danger:        #B3462C;
+    --shadow:        0 20px 45px -20px rgba(15,61,46,0.35);
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(127,191,160,0.18), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(27,77,62,0.12), transparent 50%),
+      var(--cream);
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:48px 20px;
+  }
+
+  .page{
+    width:100%;
+    max-width:900px;
+  }
+
+  .masthead{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:28px;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+
+  .masthead .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .brand .mark{
+    width:38px;height:38px;border-radius:10px;
+    background:linear-gradient(145deg,var(--forest),var(--forest-mid));
+    display:flex;align-items:center;justify-content:center;
+    color:var(--mint-soft);font-family:'JetBrains Mono',monospace;font-weight:600;font-size:15px;
+    box-shadow:0 8px 18px -6px rgba(15,61,46,0.5);
+  }
+
+  .brand .name{
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    color:var(--forest-deep);
+    letter-spacing:0.2px;
+  }
+
+  .brand .name small{
+    display:block;
+    font-family:'Inter',sans-serif;
+    font-weight:500;
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:0.4px;
+    text-transform:uppercase;
+  }
+
+  .status-pill{
+    display:flex;align-items:center;gap:8px;
+    background:var(--cream-card);
+    border:1px solid rgba(27,77,62,0.12);
+    padding:8px 14px;
+    border-radius:999px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--forest);
+    box-shadow:0 4px 12px -6px rgba(15,61,46,0.15);
+  }
+
+  .status-pill .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--mint);
+    box-shadow:0 0 0 3px rgba(127,191,160,0.35);
+  }
+
+  .layout{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+    align-items:start;
+  }
+
+  @media (max-width:760px){
+    .layout{grid-template-columns:1fr;}
+  }
+
+  .card{
+    background:var(--cream-card);
+    border-radius:22px;
+    border:1px solid rgba(27,77,62,0.08);
+    box-shadow:var(--shadow);
+    padding:32px;
+  }
+
+  .card h1{
+    font-family:'Sora',sans-serif;
+    font-size:24px;
+    font-weight:700;
+    color:var(--forest-deep);
+    margin:0 0 4px;
+  }
+
+  .card .sub{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:0 0 26px;
+  }
+
+  .field{margin-bottom:18px;}
+
+  .field label{
+    display:block;
+    font-size:12px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--forest);
+    margin-bottom:7px;
+  }
+
+  .field .hint{
+    font-size:11px;
+    color:var(--ink-soft);
+    font-weight:400;
+    text-transform:none;
+    letter-spacing:0;
+    margin-left:6px;
+  }
+
+  .field input, .field select{
+    width:100%;
+    padding:13px 14px;
+    border-radius:12px;
+    border:1.5px solid rgba(27,77,62,0.18);
+    background:#fff;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .field input:focus, .field select:focus{
+    border-color:var(--forest-mid);
+    box-shadow:0 0 0 4px rgba(127,191,160,0.28);
+  }
+
+  .field input::placeholder{color:#9AA9A1;}
+
+  .field.error input, .field.error select{
+    border-color:var(--danger);
+  }
+
+  .error-msg{
+    display:none;
+    font-size:11.5px;
+    color:var(--danger);
+    margin-top:6px;
+    font-weight:500;
+  }
+
+  .field.error .error-msg{display:block;}
+
+  .rate-table{
+    margin-top:24px;
+    border-top:1px dashed rgba(27,77,62,0.2);
+    padding-top:18px;
+  }
+
+  .rate-table .rt-title{
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+
+  .rate-table table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.5px;
+  }
+
+  .rate-table td{
+    padding:6px 0;
+    color:var(--ink);
+  }
+
+  .rate-table td:last-child{
+    text-align:right;
+    font-family:'JetBrains Mono',monospace;
+    color:var(--forest);
+    font-weight:600;
+  }
+
+  .btn{
+    width:100%;
+    padding:15px;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(135deg,var(--forest),var(--forest-mid));
+    color:#fff;
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    letter-spacing:0.2px;
+    cursor:pointer;
+    box-shadow:0 14px 28px -12px rgba(15,61,46,0.55);
+    transition:transform .12s ease, box-shadow .12s ease;
+    margin-top:6px;
+  }
+
+  .btn:hover{transform:translateY(-1px);box-shadow:0 18px 32px -12px rgba(15,61,46,0.6);}
+  .btn:active{transform:translateY(0);}
+  .btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+
+  .counter-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:16px;
+    padding:12px 16px;
+    background:var(--mint-soft);
+    border-radius:12px;
+  }
+
+  .counter-row .label{
+    font-size:12px;
+    font-weight:600;
+    color:var(--forest-deep);
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+  }
+
+  .counter-row .value{
+    font-family:'JetBrains Mono',monospace;
+    font-size:18px;
+    font-weight:700;
+    color:var(--forest-deep);
+  }
+
+  .sync-note{
+    margin-top:10px;
+    font-size:11px;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:6px;
+    min-height:14px;
+  }
+
+  .sync-note.ok{color:var(--forest-mid);}
+  .sync-note.fail{color:var(--danger);}
+
+  /* Output card */
+  .output-card{
+    display:flex;
+    flex-direction:column;
+    min-height:520px;
+  }
+
+  .receipt{
+    flex:1;
+    background:linear-gradient(180deg,var(--forest-deep),var(--forest));
+    border-radius:16px;
+    padding:26px 24px;
+    color:var(--mint-soft);
+    font-family:'JetBrains Mono',monospace;
+    position:relative;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .receipt::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(127,191,160,0.25), transparent 40%);
+  }
+
+  .receipt .empty{
+    text-align:center;
+    color:rgba(201,228,212,0.55);
+    font-size:12.5px;
+    max-width:220px;
+    line-height:1.6;
+    position:relative;
+  }
+
+  .receipt-content{
+    display:none;
+    width:100%;
+    position:relative;
+    z-index:1;
+    font-size:13px;
+    line-height:1.85;
+  }
+
+  .receipt-content.show{display:block;}
+
+  .receipt-content .r-title{
+    text-align:center;
+    font-family:'Sora',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:1.5px;
+    color:#fff;
+    margin-bottom:2px;
+  }
+
+  .receipt-content .r-sub{
+    text-align:center;
+    font-size:10.5px;
+    color:rgba(201,228,212,0.65);
+    margin-bottom:16px;
+    letter-spacing:0.5px;
+  }
+
+  .rule{
+    border:none;
+    border-top:1px dashed rgba(201,228,212,0.35);
+    margin:12px 0;
+  }
+
+  .r-line{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+  }
+
+  .r-line span:first-child{color:rgba(201,228,212,0.7);}
+  .r-line span:last-child{color:#fff;font-weight:600;text-align:right;}
+
+  .r-total{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1.5px solid rgba(201,228,212,0.4);
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+
+  .r-total .lbl{
+    font-family:'Sora',sans-serif;
+    font-size:12px;
+    letter-spacing:1px;
+    color:var(--mint);
+  }
+
+  .r-total .amt{
+    font-family:'Sora',sans-serif;
+    font-size:22px;
+    font-weight:800;
+    color:#fff;
+  }
+
+  .badge{
+    display:inline-block;
+    margin-top:12px;
+    padding:3px 10px;
+    border-radius:999px;
+    background:rgba(127,191,160,0.18);
+    border:1px solid rgba(127,191,160,0.4);
+    font-size:10px;
+    letter-spacing:0.5px;
+    color:var(--mint);
+  }
+
+  footer{
+    text-align:center;
+    margin-top:26px;
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="masthead">
+    <div class="brand">
+      <div class="mark">WB</div>
+      <div class="name">AquaLedger<small>Water Billing Statement System</small></div>
+    </div>
+    <div class="status-pill"><span class="dot"></span>Connected to Google Sheets</div>
+  </div>
+
+  <div class="layout">
+
+    <!-- FORM CARD -->
+    <div class="card">
+      <h1>Generate Bill</h1>
+      <p class="sub">Enter the customer's consumption to compute and record the statement.</p>
+
+      <div class="field" id="field-name">
+        <label for="customerName">Customer Name</label>
+        <input type="text" id="customerName" placeholder="e.g. Jose Gabriel G. Pintor">
+        <div class="error-msg">Please enter the customer's name.</div>
+      </div>
+
+      <div class="field" id="field-consumption">
+        <label for="waterConsumption">Water Consumption <span class="hint">(cubic meters)</span></label>
+        <input type="number" id="waterConsumption" placeholder="e.g. 35" min="0">
+        <div class="error-msg">Enter a valid consumption greater than 0.</div>
+      </div>
+
+      <div class="field" id="field-type">
+        <label for="customerType">Customer Type</label>
+        <select id="customerType">
+          <option value="Regular">Regular</option>
+          <option value="Senior Citizen">Senior Citizen</option>
+          <option value="Solo Parent">Solo Parent</option>
+        </select>
+      </div>
+
+      <button class="btn" id="generateBtn">Generate Bill</button>
+
+      <div class="counter-row">
+        <span class="label">Transactions Processed</span>
+        <span class="value" id="txnCount">0</span>
+      </div>
+
+      <div class="sync-note" id="syncNote"></div>
+
+      <div class="rate-table">
+        <div class="rt-title">Rate per Cubic Meter</div>
+        <table>
+          <tr><td>1 – 20 m³</td><td>₱25.00</td></tr>
+          <tr><td>21 – 40 m³</td><td>₱35.00</td></tr>
+          <tr><td>41 – 60 m³</td><td>₱45.00</td></tr>
+          <tr><td>Above 60 m³</td><td>₱60.00</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- OUTPUT CARD -->
+    <div class="card output-card">
+      <h1>Billing Statement</h1>
+      <p class="sub">The generated statement appears here and is saved to Sheets automatically.</p>
+
+      <div class="receipt">
+        <div class="empty" id="receiptEmpty">
+          No bill generated yet.<br>Fill in the form and press
+          <strong>Generate Bill</strong>.
+        </div>
+        <div class="receipt-content" id="receiptContent">
+          <div class="r-title">WATER BILLING</div>
+          <div class="r-sub">OFFICIAL STATEMENT</div>
+          <div class="r-line"><span>Customer Name</span><span id="outName">—</span></div>
+          <div class="r-line"><span>Customer Type</span><span id="outType">—</span></div>
+          <div class="r-line"><span>Water Usage</span><span id="outUsage">—</span></div>
+          <div class="r-line"><span>Rate</span><span id="outRate">—</span></div>
+          <hr class="rule">
+          <div class="r-line"><span>Amount</span><span id="outAmount">—</span></div>
+          <div class="r-line"><span>Discount</span><span id="outDiscount">—</span></div>
+          <div class="r-total">
+            <span class="lbl">TOTAL BILL</span>
+            <span class="amt" id="outTotal">₱0.00</span>
+          </div>
+          <div style="text-align:center;"><span class="badge" id="outBadge">NO DISCOUNT</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>Working Scholars &middot; Water Billing Statement System &middot; Google Apps Script + Google Sheets</footer>
+</div>
+
+<script>
+  // ---- CONFIG ----
+  // Paste your deployed Google Apps Script Web App URL here
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzkvmPTACdAU75QB56CqyKeq8U4HcKtEyb9MNtzEf5VykuuEapozKmZ6bs4E7E2aB6XiA/exec";
+
+  // ---- DOM REFERENCES (DOM access methods) ----
+  const nameInput      = document.getElementById('customerName');
+  const consumptionInput = document.getElementById('waterConsumption');
+  const typeSelect      = document.getElementById('customerType');
+  const generateBtn     = document.getElementById('generateBtn');
+  const txnCountEl      = document.getElementById('txnCount');
+  const syncNote        = document.getElementById('syncNote');
+
+  const receiptEmpty    = document.getElementById('receiptEmpty');
+  const receiptContent  = document.getElementById('receiptContent');
+
+  let transactionsProcessed = 0;
+
+  // ---- Rate lookup: if / else if control structure ----
+  function getRatePerCubicMeter(consumption) {
+    if (consumption <= 20) {
+      return 25.00;
+    } else if (consumption <= 40) {
+      return 35.00;
+    } else if (consumption <= 60) {
+      return 45.00;
+    } else {
+      return 60.00;
+    }
+  }
+
+  // ---- Discount lookup: switch control structure ----
+  function getDiscountRate(customerType) {
+    switch (customerType) {
+      case "Senior Citizen":
+        return 0.25;
+      case "Solo Parent":
+        return 0.15;
+      case "Regular":
+      default:
+        return 0;
+    }
+  }
+
+  function getDiscountLabel(customerType) {
+    switch (customerType) {
+      case "Senior Citizen": return "25% SENIOR CITIZEN DISCOUNT";
+      case "Solo Parent":    return "15% SOLO PARENT DISCOUNT";
+      default:               return "NO DISCOUNT";
+    }
+  }
+
+  function formatCurrency(num) {
+    return "₱" + num.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // ---- Input validation ----
+  function clearErrors() {
+    document.getElementById('field-name').classList.remove('error');
+    document.getElementById('field-consumption').classList.remove('error');
+  }
+
+  function validateInputs(name, consumption) {
+    let valid = true;
+    clearErrors();
+
+    if (name.trim() === "") {
+      document.getElementById('field-name').classList.add('error');
+      valid = false;
+    }
+
+    if (isNaN(consumption) || consumption <= 0) {
+      document.getElementById('field-consumption').classList.add('error');
+      valid = false;
+    }
+
+    return valid;
+  }
+
+  // ---- Loop example: build a short usage breakdown log (demonstrates looping) ----
+  function buildTierBreakdown(consumption) {
+    const tiers = [
+      { max: 20, rate: 25.00 },
+      { max: 40, rate: 35.00 },
+      { max: 60, rate: 45.00 },
+      { max: Infinity, rate: 60.00 }
+    ];
+    let log = [];
+    for (let i = 0; i < tiers.length; i++) {
+      if (consumption <= tiers[i].max) {
+        log.push("Applied tier " + (i + 1) + " rate: ₱" + tiers[i].rate.toFixed(2));
+        break;
+      }
+    }
+    return log;
+  }
+
+  function generateBill() {
+    const name = nameInput.value;
+    const consumption = parseFloat(consumptionInput.value);
+    const customerType = typeSelect.value;
+
+    if (!validateInputs(name, consumption)) {
+      return;
+    }
+
+    const rate = getRatePerCubicMeter(consumption);
+    const discountRate = getDiscountRate(customerType);
+
+    const amount = consumption * rate;
+    const discount = amount * discountRate;
+    const total = amount - discount;
+
+    // console-only loop demonstration
+    console.log(buildTierBreakdown(consumption));
+
+    // ---- Update DOM (DOM access methods) ----
+    document.getElementById('outName').textContent = name;
+    document.getElementById('outType').textContent = customerType;
+    document.getElementById('outUsage').textContent = consumption + " cu.m";
+    document.getElementById('outRate').textContent = formatCurrency(rate) + " / cu.m";
+    document.getElementById('outAmount').textContent = formatCurrency(amount);
+    document.getElementById('outDiscount').textContent = formatCurrency(discount);
+    document.getElementById('outTotal').textContent = formatCurrency(total);
+    document.getElementById('outBadge').textContent = getDiscountLabel(customerType);
+
+    receiptEmpty.style.display = 'none';
+    receiptContent.classList.add('show');
+
+    // ---- Increment transaction counter ----
+    transactionsProcessed++;
+    txnCountEl.textContent = transactionsProcessed;
+
+    // ---- Send to Google Sheets via Apps Script ----
+    recordTransaction({
+      timestamp: new Date().toLocaleString('en-PH'),
+      name: name,
+      consumption: consumption,
+      customerType: customerType,
+      rate: rate,
+      amount: amount,
+      discount: discount,
+      total: total
+    });
+
+    // Reset inputs for the next entry
+    nameInput.value = "";
+    consumptionInput.value = "";
+    typeSelect.value = "Regular";
+  }
+
+  function recordTransaction(data) {
+    if (!SCRIPT_URL || SCRIPT_URL.indexOf("PASTE_YOUR") === 0) {
+      syncNote.textContent = "⚠ Set your Apps Script Web App URL in the code to enable saving to Sheets.";
+      syncNote.className = "sync-note fail";
+      return;
+    }
+
+    syncNote.textContent = "Saving to Google Sheets…";
+    syncNote.className = "sync-note";
+    generateBtn.disabled = true;
+
+    fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(data)
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (res) {
+        if (res.result === "success") {
+          syncNote.textContent = "✓ Saved to Google Sheets.";
+          syncNote.className = "sync-note ok";
+        } else {
+          syncNote.textContent = "⚠ Sheet responded with an error.";
+          syncNote.className = "sync-note fail";
+        }
+      })
+      .catch(function () {
+        syncNote.textContent = "⚠ Could not reach Google Sheets. Check the Web App URL / deployment access.";
+        syncNote.className = "sync-note fail";
+      })
+      .finally(function () {
+        generateBtn.disabled = false;
+      });
+  }
+
+  generateBtn.addEventListener('click', generateBill);
+
+  // Allow Enter key to submit from any field
+  [nameInput, consumptionInput].forEach(function (el) {
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') generateBill();
+    });
+  });
+</script>
+
+</body>
+</html>
